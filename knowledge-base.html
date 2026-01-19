@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>База знаний SULPAK</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+
+        .container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #E31E24 0%, #C41E3A 100%);
+            color: white;
+            padding: 20px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn i {
+            font-size: 16px;
+        }
+
+        .btn-primary {
+            background: #E31E24;
+            color: white;
+            border: 2px solid #E31E24;
+        }
+
+        .btn-primary:hover {
+            background: #C41E3A;
+            border-color: #C41E3A;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(227, 30, 36, 0.3);
+        }
+
+        .btn-success {
+            background: #E31E24;
+            color: white;
+            border: 2px solid #E31E24;
+        }
+
+        .btn-success:hover {
+            background: #C41E3A;
+            border-color: #C41E3A;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #1a1a1a;
+            border: 2px solid #e0e0e0;
+        }
+
+        .btn-secondary:hover {
+            background: #f5f5f5;
+            border-color: #1a1a1a;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+            padding: 10px 20px;
+            font-size: 13px;
+            border: 2px solid #dc2626;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            flex: 1;
+            background: white;
+        }
+
+        .sidebar {
+            background: #fafafa;
+            border-right: 2px solid #e0e0e0;
+            padding: 30px 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 0 25px 20px;
+            border-bottom: 2px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar h2 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a1a1a;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .category-list {
+            list-style: none;
+            padding: 20px 15px;
+        }
+
+        .category-item {
+            margin-bottom: 6px;
+        }
+
+        .category-header {
+            padding: 14px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            border: 2px solid transparent;
+            font-weight: 500;
+        }
+
+        .category-header:hover {
+            background: #fff5f5;
+            border-color: #E31E24;
+            transform: translateX(5px);
+        }
+
+        .category-header.active {
+            background: linear-gradient(135deg, #E31E24 0%, #C41E3A 100%);
+            color: white;
+            border-color: #E31E24;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(227, 30, 36, 0.3);
+        }
+
+        .category-left {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .expand-icon {
+            transition: transform 0.2s;
+            width: 16px;
+            display: inline-block;
+            color: #666;
+        }
+
+        .expand-icon.expanded {
+            transform: rotate(90deg);
+        }
+
+        .expand-icon i {
+            font-size: 12px;
+        }
+
+        .category-name {
+            flex: 1;
+        }
+
+        .category-actions {
+            display: none;
+            gap: 5px;
+        }
+
+        .category-header:hover .category-actions,
+        .category-header.active .category-actions {
+            display: flex;
+        }
+
+        .subcategory-list {
+            list-style: none;
+            margin-left: 20px;
+            margin-top: 6px;
+            padding-left: 15px;
+            border-left: 2px solid #E31E24;
+            display: none;
+        }
+
+        .subcategory-list.expanded {
+            display: block;
+        }
+
+        .subcategory-item {
+            margin-bottom: 6px;
+        }
+
+        .subcategory-header {
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            border: 2px solid transparent;
+            font-size: 14px;
+        }
+
+        .subcategory-header:hover {
+            background: #fff5f5;
+            border-color: #E31E24;
+        }
+
+        .subcategory-header.active {
+            background: #E31E24;
+            color: white;
+            font-weight: 600;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            font-size: 13px;
+            color: #666;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 28px;
+            min-height: 28px;
+        }
+
+        .icon-btn:hover {
+            background: white;
+            transform: scale(1.1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            color: #E31E24;
+        }
+
+        .icon-btn.delete-btn:hover {
+            color: #dc2626;
+        }
+
+        .content-area {
+            padding: 40px 60px;
+            overflow-y: auto;
+            background: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 40px;
+            color: #6b7280;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 24px;
+            color: #E31E24;
+        }
+
+        .empty-state h3 {
+            font-size: 24px;
+            margin-bottom: 12px;
+            color: #1a1a1a;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            color: #6b7280;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #E31E24;
+        }
+
+        .content-header h2 {
+            font-size: 28px;
+            color: #1a1a1a;
+            font-weight: 700;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+            padding: 20px 30px;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);
+            border-radius: 12px;
+            border: 2px solid #E31E24;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stat-icon {
+            font-size: 32px;
+            color: #E31E24;
+        }
+
+        .stat-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .article-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .article-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .article-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #E31E24 0%, #C41E3A 100%);
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+
+        .article-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .article-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+            border-color: #E31E24;
+        }
+
+        .article-card h3 {
+            font-size: 19px;
+            margin-bottom: 12px;
+            color: #1a1a1a;
+            font-weight: 700;
+        }
+
+        .article-card p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.7;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .article-meta-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+            color: #999;
+            font-size: 13px;
+        }
+
+        .article-meta-footer i {
+            margin-right: 6px;
+        }
+
+        .article-meta-footer .media-count {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #E31E24;
+            font-weight: 600;
+        }
+
+        .search-container {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 16px 120px 16px 50px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            background: white;
+            transition: all 0.2s;
+        }
+
+        .search-container input:focus {
+            outline: none;
+            border-color: #E31E24;
+            box-shadow: 0 0 0 4px rgba(227, 30, 36, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            color: #999;
+            pointer-events: none;
+        }
+
+        .ai-search-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #E31E24 0%, #C41E3A 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ai-search-btn:hover {
+            box-shadow: 0 4px 12px rgba(227, 30, 36, 0.3);
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .ai-search-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .ai-response-card {
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);
+            border: 2px solid #E31E24;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .ai-response-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .ai-icon {
+            font-size: 24px;
+            color: #E31E24;
+        }
+
+        .ai-response-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .ai-response-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .ai-sources {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .ai-source-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ai-source-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .ai-source-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: white;
+            border: 2px solid #E31E24;
+            border-radius: 6px;
+            color: #E31E24;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .ai-source-link:hover {
+            background: #E31E24;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(227, 30, 36, 0.3);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .search-results-info {
+            margin-bottom: 20px;
+            padding: 12px 20px;
+            background: #fff5f5;
+            border-left: 4px solid #E31E24;
+            border-radius: 8px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .search-results-info strong {
+            color: #E31E24;
+        }
+
+        .highlight {
+            background: #ffe5e5;
+            color: #E31E24;
+            font-weight: 600;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(26, 26, 26, 0.85);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #E31E24;
+        }
+
+        .modal-header h2 {
+            font-size: 26px;
+            color: #1a1a1a;
+            font-weight: 700;
+        }
+
+        .close-btn {
+            background: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+            padding: 0;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            transition: all 0.2s;
+        }
+
+        .close-btn:hover {
+            background: #E31E24;
+            border-color: #E31E24;
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: #1a1a1a;
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.2s;
+            background: #fafafa;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #E31E24;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(227, 30, 36, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .media-upload {
+            border: 3px dashed #e0e0e0;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+
+        .media-upload:hover {
+            border-color: #E31E24;
+            background: #fff5f5;
+        }
+
+        .media-upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .media-upload-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .media-upload-hint {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .media-upload input {
+            display: none;
+        }
+
+        .media-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .media-item {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            aspect-ratio: 16/9;
+            border: 2px solid #e0e0e0;
+        }
+
+        .media-item img,
+        .media-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .remove-media {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(220, 38, 38, 0.95);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+
+        .remove-media:hover {
+            background: #b91c1c;
+            transform: scale(1.05);
+        }
+
+        .article-view {
+            max-width: 1000px;
+        }
+
+        .article-view h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+            color: #1a1a1a;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .article-meta {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 35px;
+            padding: 20px;
+            background: linear-gradient(135deg, #fff9e6 0%, #fff5cc 100%);
+            border-radius: 12px;
+            border: 2px solid #FFD100;
+        }
+
+        .article-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+
+        .article-section {
+            margin-bottom: 35px;
+            padding: 30px;
+            background: #fafafa;
+            border-radius: 12px;
+            border-left: 5px solid #E31E24;
+        }
+
+        .article-section h3 {
+            font-size: 22px;
+            margin-bottom: 18px;
+            color: #1a1a1a;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .article-section p {
+            line-height: 1.9;
+            color: #333;
+            white-space: pre-wrap;
+            font-size: 16px;
+        }
+
+        .article-media {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .article-media img,
+        .article-media video {
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            border: 2px solid #e0e0e0;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .search-box {
+            margin-bottom: 25px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 14px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            background: #fafafa;
+            transition: all 0.2s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #E31E24;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(227, 30, 36, 0.1);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            background: #E31E24;
+            color: white;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .no-results-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            color: #E31E24;
+        }
+
+        .no-results h3 {
+            font-size: 22px;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+        }
+
+        .no-results p {
+            font-size: 16px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <div class="logo">SULPAK</div>
+                <h1>База знаний</h1>
+            </div>
+            <button class="btn btn-primary" onclick="openCategoryModal()">
+                <i class="fas fa-plus"></i>
+                Новый каталог
+            </button>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <h2>Каталоги</h2>
+                </div>
+                <ul class="category-list" id="categoryList">
+                    <li class="empty-state" style="padding: 20px; text-align: center; color: #9ca3af;">
+                        Каталоги не созданы
+                    </li>
+                </ul>
+            </div>
+
+            <div class="content-area" id="contentArea">
+                <div class="search-container" style="max-width: 600px; margin: 0 auto 40px;">
+                    <input type="text" placeholder="Поиск по базе знаний или спросите ИИ..." 
+                           onkeyup="if(event.key==='Enter' && event.shiftKey) performAISearch(this.value); else if(event.key==='Enter') performSearch(this.value); else performSearch(this.value);">
+                    <i class="fas fa-search search-icon"></i>
+                    <button class="ai-search-btn" onclick="performAISearch(document.querySelector('.search-container input').value)" title="Поиск с помощью ИИ (Shift+Enter)">
+                        <i class="fas fa-robot"></i>
+                        ИИ поиск
+                    </button>
+                </div>
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <i class="fas fa-folder-open"></i>
+                    </div>
+                    <h3>Выберите каталог или создайте новый</h3>
+                    <p>Организуйте базу знаний SULPAK для быстрого доступа к решениям</p>
+                    <p style="margin-top: 15px; color: #999; font-size: 14px;">
+                        <i class="fas fa-lightbulb" style="color: #E31E24;"></i>
+                        Подсказка: Используйте <strong>ИИ поиск</strong> для интеллектуального анализа базы знаний
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Category -->
+    <div class="modal" id="categoryModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="categoryModalTitle">Новый каталог</h2>
+                <button class="close-btn" onclick="closeCategoryModal()">×</button>
+            </div>
+            <div class="form-group">
+                <label>Название каталога</label>
+                <input type="text" id="categoryName" placeholder="Например: Технические проблемы">
+            </div>
+            <div class="form-group">
+                <label>Родительский каталог (опционально)</label>
+                <select id="categoryParent">
+                    <option value="">-- Корневой каталог --</option>
+                </select>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-success" onclick="saveCategory()">Сохранить</button>
+                <button class="btn btn-secondary" onclick="closeCategoryModal()">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Article -->
+    <div class="modal" id="articleModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="articleModalTitle">Новая инструкция</h2>
+                <button class="close-btn" onclick="closeArticleModal()">×</button>
+            </div>
+            <div class="form-group">
+                <label>Название проблемы</label>
+                <input type="text" id="articleTitle" placeholder="Краткое описание проблемы">
+            </div>
+            <div class="form-group">
+                <label>Описание проблемы</label>
+                <textarea id="articleProblem" placeholder="Подробное описание проблемы..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Решение</label>
+                <textarea id="articleSolution" placeholder="Пошаговое решение проблемы..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Изображения и видео</label>
+                <div class="media-upload" onclick="document.getElementById('mediaInput').click()">
+                    <div class="media-upload-icon"><i class="fas fa-paperclip"></i></div>
+                    <div class="media-upload-text">Нажмите для загрузки медиа</div>
+                    <div class="media-upload-hint">
+                        Поддерживаются: JPG, PNG, GIF, MP4, WebM
+                    </div>
+                    <input type="file" id="mediaInput" accept="image/*,video/*" multiple onchange="handleMediaUpload(event)">
+                </div>
+                <div class="media-preview" id="mediaPreview"></div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-success" onclick="saveArticle()">Сохранить</button>
+                <button class="btn btn-secondary" onclick="closeArticleModal()">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        let categories = [];
+        let articles = [];
+        let currentCategory = null;
+        let editingCategory = null;
+        let editingArticle = null;
+        let uploadedMedia = [];
+        let expandedCategories = new Set();
+        let searchQuery = '';
+        let aiSearchActive = false;
+
+        // Load data from localStorage
+        function loadData() {
+            const savedCategories = localStorage.getItem('categories');
+            const savedArticles = localStorage.getItem('articles');
+            const savedExpanded = localStorage.getItem('expandedCategories');
+            
+            if (savedCategories) categories = JSON.parse(savedCategories);
+            if (savedArticles) articles = JSON.parse(savedArticles);
+            if (savedExpanded) expandedCategories = new Set(JSON.parse(savedExpanded));
+            
+            renderCategories();
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('categories', JSON.stringify(categories));
+            localStorage.setItem('articles', JSON.stringify(articles));
+            localStorage.setItem('expandedCategories', JSON.stringify([...expandedCategories]));
+        }
+
+        // AI Search Function
+        async function performAISearch(query) {
+            if (!query || query.trim().length < 3) {
+                alert('Введите запрос минимум из 3 символов');
+                return;
+            }
+
+            aiSearchActive = true;
+            const contentArea = document.getElementById('contentArea');
+            
+            // Show loading state
+            contentArea.innerHTML = `
+                <div class="search-container">
+                    <input type="text" placeholder="Поиск с помощью ИИ..." value="${query}" disabled>
+                    <i class="fas fa-search search-icon"></i>
+                    <button class="ai-search-btn" disabled>
+                        <span class="loading-spinner"></span>
+                        Поиск...
+                    </button>
+                </div>
+                <div class="ai-response-card">
+                    <div class="ai-response-header">
+                        <div class="ai-icon"><i class="fas fa-robot"></i></div>
+                        <div class="ai-response-title">ИИ анализирует базу знаний...</div>
+                    </div>
+                    <div class="ai-response-content">
+                        <p style="color: #999;"><i class="fas fa-spinner fa-spin" style="margin-right: 8px;"></i>Пожалуйста, подождите. Искусственный интеллект обрабатывает ваш запрос и ищет наиболее релевантные решения...</p>
+                    </div>
+                </div>
+            `;
+
+            try {
+                // Prepare context from articles
+                const context = articles.map((article, index) => {
+                    const category = categories.find(c => c.id === article.categoryId);
+                    return `[Статья ${index + 1}]
+Категория: ${category ? category.name : 'Без категории'}
+Название: ${article.title}
+Проблема: ${article.problem}
+Решение: ${article.solution}
+ID: ${article.id}`;
+                }).join('\n\n---\n\n');
+
+                // Call Claude API
+                const response = await fetch("https://api.anthropic.com/v1/messages", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        model: "claude-sonnet-4-20250514",
+                        max_tokens: 1000,
+                        messages: [
+                            {
+                                role: "user",
+                                content: `Ты - ассистент службы поддержки SULPAK. Пользователь ищет решение проблемы в базе знаний.
+
+База знаний содержит следующие статьи:
+
+${context}
+
+Запрос пользователя: "${query}"
+
+Проанализируй базу знаний и предоставь:
+1. Краткий и понятный ответ на вопрос пользователя (2-3 абзаца)
+2. Список ID наиболее релевантных статей (формат: [ID1, ID2, ID3])
+
+Формат ответа:
+ОТВЕТ: [твой ответ здесь]
+СТАТЬИ: [список ID через запятую]
+
+Если в базе нет подходящих статей, честно скажи об этом и предложи создать новую статью.`
+                            }
+                        ]
+                    })
+                });
+
+                const data = await response.json();
+                const aiText = data.content[0].text;
+
+                // Parse AI response
+                const answerMatch = aiText.match(/ОТВЕТ:\s*([\s\S]*?)(?=СТАТЬИ:|$)/);
+                const articlesMatch = aiText.match(/СТАТЬИ:\s*\[(.*?)\]/);
+
+                const aiAnswer = answerMatch ? answerMatch[1].trim() : aiText;
+                const relevantArticleIds = articlesMatch 
+                    ? articlesMatch[1].split(',').map(id => parseInt(id.trim())).filter(id => !isNaN(id))
+                    : [];
+
+                // Get relevant articles
+                const relevantArticles = articles.filter(a => relevantArticleIds.includes(a.id));
+
+                // Display AI response
+                displayAIResponse(query, aiAnswer, relevantArticles);
+
+            } catch (error) {
+                console.error('AI Search Error:', error);
+                contentArea.innerHTML = `
+                    <div class="search-container">
+                        <input type="text" placeholder="Поиск с помощью ИИ..." value="${query}" onkeyup="if(event.key==='Enter') performAISearch(this.value)">
+                        <i class="fas fa-search search-icon"></i>
+                        <button class="ai-search-btn" onclick="performAISearch(document.querySelector('.search-container input').value)">
+                            <i class="fas fa-robot"></i>
+                            ИИ поиск
+                        </button>
+                    </div>
+                    <div class="ai-response-card">
+                        <div class="ai-response-header">
+                            <div style="font-size: 24px; color: #dc2626;"><i class="fas fa-exclamation-triangle"></i></div>
+                            <div class="ai-response-title">Ошибка ИИ поиска</div>
+                        </div>
+                        <div class="ai-response-content">
+                            <p>К сожалению, произошла ошибка при обработке запроса. Попробуйте обычный поиск или повторите попытку позже.</p>
+                            <p style="margin-top: 10px;"><strong>Ошибка:</strong> ${error.message}</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="performSearch('${query}'); aiSearchActive = false;">
+                        <i class="fas fa-search"></i>
+                        Использовать обычный поиск
+                    </button>
+                `;
+            }
+        }
+
+        function displayAIResponse(query, answer, relevantArticles) {
+            const contentArea = document.getElementById('contentArea');
+            
+            contentArea.innerHTML = `
+                <div class="search-container">
+                    <input type="text" placeholder="Поиск с помощью ИИ..." value="${query}" onkeyup="if(event.key==='Enter') performAISearch(this.value)">
+                    <i class="fas fa-search search-icon"></i>
+                    <button class="ai-search-btn" onclick="performAISearch(document.querySelector('.search-container input').value)">
+                        <i class="fas fa-robot"></i>
+                        ИИ поиск
+                    </button>
+                </div>
+
+                <div class="ai-response-card">
+                    <div class="ai-response-header">
+                        <div class="ai-icon"><i class="fas fa-robot"></i></div>
+                        <div class="ai-response-title">Ответ искусственного интеллекта</div>
+                    </div>
+                    <div class="ai-response-content">
+                        ${answer.split('\n').map(p => p.trim() ? `<p style="margin-bottom: 12px;">${p}</p>` : '').join('')}
+                    </div>
+                    ${relevantArticles.length > 0 ? `
+                        <div class="ai-sources">
+                            <div class="ai-source-label">
+                                <i class="fas fa-book"></i>
+                                Связанные статьи:
+                            </div>
+                            <div class="ai-source-links">
+                                ${relevantArticles.map(article => {
+                                    const category = categories.find(c => c.id === article.categoryId);
+                                    return `
+                                        <div class="ai-source-link" onclick="viewArticle(${article.id})">
+                                            <i class="fas fa-file-alt"></i>
+                                            <span>${article.title}</span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+
+                <div style="display: flex; gap: 15px; margin-bottom: 30px;">
+                    <button class="btn btn-secondary" onclick="performSearch('${query}'); aiSearchActive = false;">
+                        <i class="fas fa-search"></i>
+                        Показать все результаты
+                    </button>
+                    <button class="btn btn-secondary" onclick="showEmptyState(); aiSearchActive = false;">
+                        <i class="fas fa-redo"></i>
+                        Новый поиск
+                    </button>
+                </div>
+
+                ${relevantArticles.length > 0 ? `
+                    <div class="content-header">
+                        <h2>Рекомендованные статьи</h2>
+                    </div>
+                    <div class="article-grid">
+                        ${relevantArticles.map(article => {
+                            const category = categories.find(c => c.id === article.categoryId);
+                            return `
+                                <div class="article-card" onclick="viewArticle(${article.id})">
+                                    <h3>${article.title}</h3>
+                                    <p>${article.problem}</p>
+                                    <div class="article-meta-footer">
+                                        <span><i class="fas fa-folder"></i>${category ? category.name : 'Без категории'}</span>
+                                        ${article.media.length > 0 ? `
+                                            <span class="media-count"><i class="fas fa-paperclip"></i>${article.media.length}</span>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        // Category functions
+        function openCategoryModal(category = null, event = null) {
+            if (event) event.stopPropagation();
+            
+            editingCategory = category;
+            document.getElementById('categoryModalTitle').textContent = category ? 'Редактировать каталог' : 'Новый каталог';
+            document.getElementById('categoryName').value = category ? category.name : '';
+            
+            // Populate parent select
+            const parentSelect = document.getElementById('categoryParent');
+            parentSelect.innerHTML = '<option value="">-- Корневой каталог --</option>';
+            
+            // Get all root categories (excluding current if editing)
+            const rootCategories = categories.filter(c => {
+                // Exclude current category and its descendants
+                if (category && c.id === category.id) return false;
+                if (category && c.parentId === category.id) return false;
+                // Only show root categories
+                return !c.parentId;
+            });
+            
+            rootCategories.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat.id;
+                option.textContent = cat.name;
+                if (category && category.parentId == cat.id) {
+                    option.selected = true;
+                }
+                parentSelect.appendChild(option);
+            });
+            
+            document.getElementById('categoryModal').classList.add('active');
+        }
+
+        function closeCategoryModal() {
+            document.getElementById('categoryModal').classList.remove('active');
+            editingCategory = null;
+        }
+
+        function saveCategory() {
+            const name = document.getElementById('categoryName').value.trim();
+            const parentId = document.getElementById('categoryParent').value;
+            
+            if (!name) {
+                alert('Введите название каталога');
+                return;
+            }
+
+            if (editingCategory) {
+                editingCategory.name = name;
+                editingCategory.parentId = parentId ? parseInt(parentId) : null;
+            } else {
+                categories.push({
+                    id: Date.now(),
+                    name: name,
+                    parentId: parentId ? parseInt(parentId) : null
+                });
+            }
+
+            saveData();
+            renderCategories();
+            closeCategoryModal();
+        }
+
+        function deleteCategory(categoryId, event) {
+            event.stopPropagation();
+            
+            // Check if has subcategories
+            const hasSubcategories = categories.some(c => c.parentId === categoryId);
+            if (hasSubcategories) {
+                alert('Удалите сначала подкаталоги');
+                return;
+            }
+            
+            if (confirm('Удалить каталог и все его инструкции?')) {
+                categories = categories.filter(c => c.id !== categoryId);
+                articles = articles.filter(a => a.categoryId !== categoryId);
+                
+                if (currentCategory && currentCategory.id === categoryId) {
+                    currentCategory = null;
+                    showEmptyState();
+                }
+                
+                saveData();
+                renderCategories();
+            }
+        }
+
+        function toggleCategory(categoryId, event) {
+            event.stopPropagation();
+            if (expandedCategories.has(categoryId)) {
+                expandedCategories.delete(categoryId);
+            } else {
+                expandedCategories.add(categoryId);
+            }
+            saveData();
+            renderCategories();
+        }
+
+        function renderCategories() {
+            const list = document.getElementById('categoryList');
+            
+            if (categories.length === 0) {
+                list.innerHTML = '<li class="empty-state" style="padding: 20px; text-align: center; color: #9ca3af;">Каталоги не созданы</li>';
+                return;
+            }
+
+            const rootCategories = categories.filter(c => !c.parentId);
+            
+            list.innerHTML = rootCategories.map(cat => {
+                const subcategories = categories.filter(c => c.parentId === cat.id);
+                const isExpanded = expandedCategories.has(cat.id);
+                const hasSubcategories = subcategories.length > 0;
+                
+                return `
+                    <li class="category-item">
+                        <div class="category-header ${currentCategory && currentCategory.id === cat.id ? 'active' : ''}" 
+                             onclick="selectCategory(${cat.id})">
+                            <div class="category-left">
+                                ${hasSubcategories ? `
+                                    <span class="expand-icon ${isExpanded ? 'expanded' : ''}" 
+                                          onclick="toggleCategory(${cat.id}, event)">
+                                          <i class="fas fa-chevron-right"></i>
+                                    </span>
+                                ` : '<span style="width: 16px;"></span>'}
+                                <span class="category-name">${cat.name}</span>
+                            </div>
+                            <div class="category-actions">
+                                <button class="icon-btn" onclick="openCategoryModal(${JSON.stringify(cat).replace(/"/g, '&quot;')}, event)" title="Редактировать">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="icon-btn delete-btn" onclick="deleteCategory(${cat.id}, event)" title="Удалить">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                        ${hasSubcategories ? `
+                            <ul class="subcategory-list ${isExpanded ? 'expanded' : ''}">
+                                ${subcategories.map(sub => `
+                                    <li class="subcategory-item">
+                                        <div class="subcategory-header ${currentCategory && currentCategory.id === sub.id ? 'active' : ''}"
+                                             onclick="selectCategory(${sub.id})">
+                                            <span class="category-name">${sub.name}</span>
+                                            <div class="category-actions">
+                                                <button class="icon-btn" onclick="openCategoryModal(${JSON.stringify(sub).replace(/"/g, '&quot;')}, event)" title="Редактировать">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="icon-btn delete-btn" onclick="deleteCategory(${sub.id}, event)" title="Удалить">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        ` : ''}
+                    </li>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(categoryId) {
+            currentCategory = categories.find(c => c.id === categoryId);
+            searchQuery = '';
+            renderCategories();
+            showCategoryContent();
+        }
+
+        // Search function
+        function performSearch(query) {
+            searchQuery = query.toLowerCase().trim();
+            aiSearchActive = false;
+            if (currentCategory) {
+                showCategoryContent();
+            } else {
+                showGlobalSearch();
+            }
+        }
+
+        function showGlobalSearch() {
+            if (!searchQuery) {
+                showEmptyState();
+                return;
+            }
+
+            const results = articles.filter(article => 
+                article.title.toLowerCase().includes(searchQuery) ||
+                article.problem.toLowerCase().includes(searchQuery) ||
+                article.solution.toLowerCase().includes(searchQuery)
+            );
+
+            const contentArea = document.getElementById('contentArea');
+            contentArea.innerHTML = `
+                <div class="content-header">
+                    <h2>Результаты поиска</h2>
+                </div>
+
+                <div class="search-container">
+                    <input type="text" placeholder="Поиск по базе знаний..." value="${searchQuery}" 
+                           onkeyup="if(event.key==='Enter' && event.shiftKey) performAISearch(this.value); else if(event.key==='Enter') performSearch(this.value); else performSearch(this.value);">
+                    <i class="fas fa-search search-icon"></i>
+                    <button class="ai-search-btn" onclick="performAISearch(document.querySelector('.search-container input').value)" title="Поиск с помощью ИИ (Shift+Enter)">
+                        <i class="fas fa-robot"></i>
+                        ИИ поиск
+                    </button>
+                </div>
+
+                ${results.length > 0 ? `
+                    <div class="search-results-info">
+                        Найдено <strong>${results.length}</strong> ${getResultsWord(results.length)}
+                    </div>
+                    <div class="article-grid">
+                        ${results.map(article => {
+                            const category = categories.find(c => c.id === article.categoryId);
+                            const highlightedTitle = highlightText(article.title, searchQuery);
+                            const highlightedProblem = highlightText(article.problem, searchQuery);
+                            
+                            return `
+                                <div class="article-card" onclick="viewArticle(${article.id})">
+                                    <h3>${highlightedTitle}</h3>
+                                    <p>${highlightedProblem}</p>
+                                    <div class="article-meta-footer">
+                                        <span><i class="fas fa-folder"></i>${category ? category.name : 'Без категории'}</span>
+                                        ${article.media.length > 0 ? `
+                                            <span class="media-count"><i class="fas fa-paperclip"></i>${article.media.length}</span>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                ` : `
+                    <div class="no-results">
+                        <div class="no-results-icon"><i class="fas fa-search"></i></div>
+                        <h3>Ничего не найдено</h3>
+                        <p>Попробуйте изменить поисковый запрос или воспользуйтесь ИИ поиском</p>
+                        <button class="btn btn-primary" onclick="performAISearch('${searchQuery}')" style="margin-top: 20px;">
+                            <i class="fas fa-robot"></i>
+                            Искать с помощью ИИ
+                        </button>
+                    </div>
+                `}
+            `;
+        }
+
+        function highlightText(text, query) {
+            if (!query) return text;
+            const regex = new RegExp(`(${query})`, 'gi');
+            return text.replace(regex, '<span class="highlight">$1</span>');
+        }
+
+        function getResultsWord(count) {
+            const lastDigit = count % 10;
+            const lastTwoDigits = count % 100;
+            
+            if (lastTwoDigits >= 11 && lastTwoDigits <= 19) return 'результатов';
+            if (lastDigit === 1) return 'результат';
+            if (lastDigit >= 2 && lastDigit <= 4) return 'результата';
+            return 'результатов';
+        }
+
+        // Article functions
+        function openArticleModal(article = null) {
+            editingArticle = article;
+            uploadedMedia = article ? [...article.media] : [];
+            
+            document.getElementById('articleModalTitle').textContent = article ? 'Редактировать инструкцию' : 'Новая инструкция';
+            document.getElementById('articleTitle').value = article ? article.title : '';
+            document.getElementById('articleProblem').value = article ? article.problem : '';
+            document.getElementById('articleSolution').value = article ? article.solution : '';
+            
+            renderMediaPreview();
+            document.getElementById('articleModal').classList.add('active');
+        }
+
+        function closeArticleModal() {
+            document.getElementById('articleModal').classList.remove('active');
+            editingArticle = null;
+            uploadedMedia = [];
+            document.getElementById('mediaPreview').innerHTML = '';
+        }
+
+        function handleMediaUpload(event) {
+            const files = Array.from(event.target.files);
+            
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    uploadedMedia.push({
+                        type: file.type.startsWith('image/') ? 'image' : 'video',
+                        src: e.target.result,
+                        name: file.name
+                    });
+                    renderMediaPreview();
+                };
+                reader.readAsDataURL(file);
+            });
+            
+            event.target.value = '';
+        }
+
+        function removeMedia(index) {
+            uploadedMedia.splice(index, 1);
+            renderMediaPreview();
+        }
+
+        function renderMediaPreview() {
+            const preview = document.getElementById('mediaPreview');
+            preview.innerHTML = uploadedMedia.map((media, index) => `
+                <div class="media-item">
+                    ${media.type === 'image' 
+                        ? `<img src="${media.src}" alt="${media.name}">` 
+                        : `<video src="${media.src}" controls></video>`
+                    }
+                    <button class="remove-media" onclick="removeMedia(${index})">×</button>
+                </div>
+            `).join('');
+        }
+
+        function saveArticle() {
+            const title = document.getElementById('articleTitle').value.trim();
+            const problem = document.getElementById('articleProblem').value.trim();
+            const solution = document.getElementById('articleSolution').value.trim();
+
+            if (!title || !problem || !solution) {
+                alert('Заполните все обязательные поля');
+                return;
+            }
+
+            if (editingArticle) {
+                editingArticle.title = title;
+                editingArticle.problem = problem;
+                editingArticle.solution = solution;
+                editingArticle.media = uploadedMedia;
+            } else {
+                articles.push({
+                    id: Date.now(),
+                    categoryId: currentCategory.id,
+                    title: title,
+                    problem: problem,
+                    solution: solution,
+                    media: uploadedMedia,
+                    createdAt: new Date().toISOString()
+                });
+            }
+
+            saveData();
+            closeArticleModal();
+            showCategoryContent();
+        }
+
+        function deleteArticle(articleId) {
+            if (confirm('Удалить эту инструкцию?')) {
+                articles = articles.filter(a => a.id !== articleId);
+                saveData();
+                showCategoryContent();
+            }
+        }
+
+        function viewArticle(articleId) {
+            const article = articles.find(a => a.id === articleId);
+            if (!article) return;
+
+            const contentArea = document.getElementById('contentArea');
+            contentArea.innerHTML = `
+                <div class="article-view">
+                    <h2>${article.title}</h2>
+                    <div class="article-meta">
+                        <div class="article-meta-item">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>${new Date(article.createdAt).toLocaleDateString('ru-RU', { 
+                                day: 'numeric', 
+                                month: 'long', 
+                                year: 'numeric' 
+                            })}</span>
+                        </div>
+                        ${article.media.length > 0 ? `
+                            <div class="article-meta-item">
+                                <i class="fas fa-paperclip"></i>
+                                <span>${article.media.length} медиа файлов</span>
+                            </div>
+                        ` : ''}
+                        <div class="article-meta-item">
+                            <span class="badge">База знаний</span>
+                        </div>
+                    </div>
+                    
+                    <div class="article-section">
+                        <h3><i class="fas fa-search"></i> Описание проблемы</h3>
+                        <p>${article.problem}</p>
+                    </div>
+                    
+                    <div class="article-section">
+                        <h3><i class="fas fa-check-circle"></i> Решение</h3>
+                        <p>${article.solution}</p>
+                    </div>
+                    
+                    ${article.media.length > 0 ? `
+                        <div class="article-section">
+                            <h3><i class="fas fa-paperclip"></i> Медиа материалы</h3>
+                            <div class="article-media">
+                                ${article.media.map(media => 
+                                    media.type === 'image' 
+                                        ? `<img src="${media.src}" alt="${media.name}">` 
+                                        : `<video src="${media.src}" controls></video>`
+                                ).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="showCategoryContent()">
+                            <i class="fas fa-arrow-left"></i>
+                            Назад к списку
+                        </button>
+                        <button class="btn btn-primary" onclick="openArticleModal(${JSON.stringify(article).replace(/"/g, '&quot;')})">
+                            <i class="fas fa-edit"></i>
+                            Редактировать
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteArticle(${article.id})">
+                            <i class="fas fa-trash-alt"></i>
+                            Удалить
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showCategoryContent() {
+            if (!currentCategory) {
+                showEmptyState();
+                return;
+            }
+
+            let categoryArticles = articles.filter(a => a.categoryId === currentCategory.id);
+            
+            // Apply search filter if query exists
+            if (searchQuery && !aiSearchActive) {
+                categoryArticles = categoryArticles.filter(article =>
+                    article.title.toLowerCase().includes(searchQuery) ||
+                    article.problem.toLowerCase().includes(searchQuery) ||
+                    article.solution.toLowerCase().includes(searchQuery)
+                );
+            }
+            
+            const totalMedia = categoryArticles.reduce((sum, a) => sum + a.media.length, 0);
+            const contentArea = document.getElementById('contentArea');
+
+            contentArea.innerHTML = `
+                <div class="content-header">
+                    <h2>${currentCategory.name}</h2>
+                    <button class="btn btn-primary" onclick="openArticleModal()">
+                        <i class="fas fa-plus"></i>
+                        Новая инструкция
+                    </button>
+                </div>
+
+                <div class="search-container">
+                    <input type="text" placeholder="Поиск в каталоге или спросите ИИ..." value="${searchQuery}" 
+                           onkeyup="if(event.key==='Enter' && event.shiftKey) performAISearch(this.value); else if(event.key==='Enter') performSearch(this.value); else performSearch(this.value);">
+                    <i class="fas fa-search search-icon"></i>
+                    <button class="ai-search-btn" onclick="performAISearch(document.querySelector('.search-container input').value)" title="Поиск с помощью ИИ (Shift+Enter)">
+                        <i class="fas fa-robot"></i>
+                        ИИ поиск
+                    </button>
+                </div>
+
+                ${searchQuery && categoryArticles.length > 0 && !aiSearchActive ? `
+                    <div class="search-results-info">
+                        Найдено <strong>${categoryArticles.length}</strong> ${getResultsWord(categoryArticles.length)} по запросу "<strong>${searchQuery}</strong>"
+                    </div>
+                ` : ''}
+
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <div class="stat-icon"><i class="fas fa-file-alt"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-value">${categoryArticles.length}</div>
+                            <div class="stat-label">Инструкций</div>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon"><i class="fas fa-paperclip"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-value">${totalMedia}</div>
+                            <div class="stat-label">Медиа файлов</div>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-value">${categoryArticles.length > 0 ? 'Активно' : 'Пусто'}</div>
+                            <div class="stat-label">Статус</div>
+                        </div>
+                    </div>
+                </div>
+                
+                ${categoryArticles.length === 0 ? `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">${searchQuery ? '<i class="fas fa-search"></i>' : '<i class="fas fa-file-alt"></i>'}</div>
+                        <h3>${searchQuery ? 'Ничего не найдено' : 'Инструкции отсутствуют'}</h3>
+                        <p>${searchQuery ? 'Попробуйте изменить поисковый запрос или воспользуйтесь ИИ поиском' : `Создайте первую инструкцию в каталоге "${currentCategory.name}"`}</p>
+                        ${searchQuery ? `
+                            <button class="btn btn-primary" onclick="performAISearch('${searchQuery}')" style="margin-top: 20px;">
+                                <i class="fas fa-robot"></i>
+                                Искать с помощью ИИ
+                            </button>
+                        ` : ''}
+                    </div>
+                ` : `
+                    <div class="article-grid">
+                        ${categoryArticles.map(article => {
+                            const highlightedTitle = highlightText(article.title, searchQuery);
+                            const highlightedProblem = highlightText(article.problem, searchQuery);
+                            
+                            return `
+                                <div class="article-card" onclick="viewArticle(${article.id})">
+                                    <h3>${highlightedTitle}</h3>
+                                    <p>${highlightedProblem}</p>
+                                    <div class="article-meta-footer">
+                                        <span><i class="fas fa-calendar-alt"></i>${new Date(article.createdAt).toLocaleDateString('ru-RU')}</span>
+                                        ${article.media.length > 0 ? `
+                                            <span class="media-count"><i class="fas fa-paperclip"></i>${article.media.length}</span>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `}
+            `;
+        }
+
+        function showEmptyState() {
+            const contentArea = document.getElementById('contentArea');
+            contentArea.innerHTML = `
+                <div class="search-container" style="max-width: 600px; margin: 0 auto 40px;">
+                    <input type="text" placeholder="Поиск по базе знаний или спросите ИИ..." value="${searchQuery}"
+                           onkeyup="if(event.key==='Enter' && event.shiftKey) performAISearch(this.value); else if(event.key==='Enter') performSearch(this.value); else performSearch(this.value);">
+                    <i class="fas fa-search search-icon"></i>
+                    <button class="ai-search-btn" onclick="performAISearch(document.querySelector('.search-container input').value)" title="Поиск с помощью ИИ (Shift+Enter)">
+                        <i class="fas fa-robot"></i>
+                        ИИ поиск
+                    </button>
+                </div>
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <i class="fas fa-folder-open"></i>
+                    </div>
+                    <h3>Выберите каталог или создайте новый</h3>
+                    <p>Организуйте базу знаний SULPAK для быстрого доступа к решениям</p>
+                    <p style="margin-top: 15px; color: #999; font-size: 14px;">
+                        <i class="fas fa-lightbulb" style="color: #E31E24;"></i>
+                        Подсказка: Используйте <strong>ИИ поиск</strong> для интеллектуального анализа базы знаний
+                    </p>
+                </div>
+            `;
+        }
+
+        // Initialize
+        loadData();
+    </script>
+</body>
+</html>
